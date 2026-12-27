@@ -12,6 +12,10 @@ NUM_2_CARDS_PER_COLOUR: int = 1
 
 DECKS_PER_GAME: int = 1
 
+HAND_SIZE: int = 7
+
+STACK_ADDITIONS: bool = True
+
 
 def is_valid_next_card(current_card: Card, next_card: Card) -> bool:
     if isinstance(next_card, ChangeColour):
@@ -33,7 +37,12 @@ def is_valid_next_card(current_card: Card, next_card: Card) -> bool:
 
     if isinstance(next_card, NumberCard):
         # Check current card either has same colour or number
-        if isinstance(current_card, NumberCard) or isinstance(current_card, ColourPowerCard):
+        if isinstance(current_card, NumberCard):
+            if current_card.colour == next_card.colour:
+                return True
+            if current_card.number == next_card.number:
+                return True
+        if isinstance(current_card, ColourPowerCard):
             if current_card.colour == next_card.colour:
                 return True
         if isinstance(current_card, ChangeColour):
