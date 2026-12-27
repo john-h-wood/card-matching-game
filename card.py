@@ -23,7 +23,7 @@ class ColourPowerCard(Card):
         self.power = power
 
     def __str__(self) -> str:
-        return str.title(self.colour) + ' ' + self.power
+        return str.title(self.colour) + ' ' + str.title(self.power)
 
 
 class ChangeColour(Card):
@@ -33,7 +33,7 @@ class ChangeColour(Card):
         self.next_colour = next_colour
 
     def __str__(self) -> str:
-        result = ['Change colour',]
+        result = ['Change Colour',]
         if self.add_four:
             result.append('+4')
         if self.next_colour is not None:
