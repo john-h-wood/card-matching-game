@@ -1,0 +1,18 @@
+Card:
+- colour (black for power card) str
+- type (+2, miss, switch direction, number) str
+- number (None if type != number) (0 to 9) int
+
+Deck:
+- definition of valid card
+- is_valid_card(Card) -> bool
+- constructor makes the deck
+- cards: list[Card]
+- shuffle cards
+
+Game:
+- Deck
+- players: list[Player]
+- skip_next_player: bool
+
+
