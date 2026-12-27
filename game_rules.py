@@ -1,4 +1,4 @@
-from card import Card
+from card import *
 
 CARD_COLOURS: list[str] = ['red', 'blue', 'green', 'yellow']
 CARD_POWERS: list[str] = ['+2', 'skip', 'switch']
@@ -13,5 +13,32 @@ NUM_2_CARDS_PER_COLOUR: int = 1
 DECKS_PER_GAME: int = 1
 
 
-def is_valid_next_card(current: Card, future: Card) -> bool:
-    pass
+def is_valid_next_card(current_card: Card, next_card: Card) -> bool:
+    if isinstance(next_card, ChangeColour):
+        return True
+
+    if isinstance(next_card, ColourPowerCard):
+        # Check current card either has same colour or power
+        if isinstance(current_card, NumberCard):
+            if current_card.colour == next_card.colour:
+                return True
+        if isinstance(current_card, ColourPowerCard):
+            if current_card.colour == next_card.colour:
+                return True
+            if current_card.power == next_card.power:
+                return True
+        if isinstance(current_card, ChangeColour):
+            if current_card.next_colour == next_card.colour:
+                return True
+
+    if isinstance(next_card, NumberCard):
+        # Check current card either has same colour or number
+        if isinstance(current_card, NumberCard) or isinstance(current_card, ColourPowerCard):
+            if current_card.colour == next_card.colour:
+                return True
+        if isinstance(current_card, ChangeColour):
+            if current_card.next_colour == next_card.colour:
+                return True
+
+    return False
+
