@@ -1,4 +1,4 @@
-from card import *
+from card import Card, ChangeColour, ColourPowerCard, NumberCard
 
 CARD_COLOURS: list[str] = ['red', 'blue', 'green', 'yellow']
 CARD_POWERS: list[str] = ['+2', 'skip', 'switch']
@@ -10,7 +10,7 @@ NUM_SWITCH_CARDS_PER_COLOUR: int = 1
 NUM_SKIP_CARDS_PER_COLOUR: int = 1
 NUM_2_CARDS_PER_COLOUR: int = 1
 
-DECKS_PER_GAME: int = 1
+DECKS_PER_GAME: int = 40
 
 HAND_SIZE: int = 7
 
@@ -50,4 +50,5 @@ def is_valid_next_card(current_card: Card, next_card: Card) -> bool:
                 return True
 
     return False
+
 

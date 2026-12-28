@@ -1,6 +1,10 @@
-from card import *
-from random import shuffle
-from game_rules import *
+
+from random import shuffle, randint
+
+from card import Card, ChangeColour, ColourPowerCard, NumberCard
+from game_rules import CARD_COLOURS, CARD_NUMBERS, DECKS_PER_GAME, NUM_2_CARDS_PER_COLOUR, \
+    NUM_4CHANGE_CARDS, NUM_CHANGE_CARDS, NUM_SKIP_CARDS_PER_COLOUR, \
+    NUM_SWITCH_CARDS_PER_COLOUR
 
 
 class Deck:
@@ -30,3 +34,18 @@ class Deck:
 
     def shuffle(self) -> None:
         shuffle(self.cards)
+
+    def take_top_card(self) -> Card:
+        if len(self.cards) < 1:
+            raise ValueError('No card available')
+        return self.cards.pop(0)
+
+    def take_top_cards(self, quantity: int) -> list[Card]:
+        return [self.take_top_card() for _ in range(quantity)]
+
+    def place_in_deck(self, card: Card) -> None:
+        self.cards.insert(randint(0, len(self.cards) - 1), card)
+
+    def show_top_cards(self, quantity: int) -> None:
+        print(', '.join([str(self.cards[i]) for i in range(quantity)]))
+
