@@ -2,9 +2,10 @@
 from random import shuffle, randint
 
 from card import Card, ChangeColour, ColourPowerCard, NumberCard
-from game_rules import CARD_COLOURS, CARD_NUMBERS, DECKS_PER_GAME, NUM_2_CARDS_PER_COLOUR, \
+from game_rules import CARD_NUMBERS, DECKS_PER_GAME, NUM_2_CARDS_PER_COLOUR, \
     NUM_4CHANGE_CARDS, NUM_CHANGE_CARDS, NUM_SKIP_CARDS_PER_COLOUR, \
     NUM_SWITCH_CARDS_PER_COLOUR
+from game_constants import Colour
 
 
 class Deck:
@@ -16,7 +17,7 @@ class Deck:
 
     def populate_deck(self) -> None:
         # Add colour cards (number and power cards)
-        for colour in CARD_COLOURS:
+        for colour in list(Colour):
             for number in CARD_NUMBERS:
                 self.cards.append(NumberCard(colour, number))
             for i in range(NUM_SWITCH_CARDS_PER_COLOUR):

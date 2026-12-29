@@ -1,5 +1,7 @@
 from card import Card, ChangeColour, NumberCard, ColourPowerCard
-from game_rules import CARD_COLOURS, is_valid_next_card, InvalidCardError
+from game_rules import is_valid_next_card
+from game_constants import (Colour, interpret_colour, get_random_colour, InvalidCardError,
+                            get_colour_options)
 from random import choice
 
 
@@ -18,7 +20,7 @@ class Player:
         for card in self.hand:
             if is_valid_next_card(current_card, card):
                 if isinstance(card, ChangeColour):
-                    card.next_colour = choice(CARD_COLOURS)
+                    card.next_colour = get_random_colour()
                 return card
         raise ValueError('No card can be played')
 
@@ -40,11 +42,11 @@ class PlayerRandomIntelligence(Player):
                     colour_counts[card.colour] += 1
             max_colour = 'red'
             max_count = 0
-            for colour in CARD_COLOURS:
+            for colour in Colour:
                 if colour_counts[colour] >= max_count:
                     max_colour = colour
                     max_count = colour_counts[colour]
-            chosen_card.next_colour = max_colour
+            chosen_card.next_colour = Colour(max_colour)
 
         return chosen_card
 
@@ -112,22 +114,12 @@ class ConsoleControlPlayer(Player):
         return valid_cards
 
     @staticmethod
-    def select_colour_for_change() -> str:
+    def select_colour_for_change() -> Colour:
         while True:
-            colour = input(f'Change to which colour? {CARD_COLOURS} ')
-            if colour.upper() == 'RAND':
-                return choice(CARD_COLOURS)
-            if str.upper(colour) == 'R':
-                return 'red'
-            if str.upper(colour) == 'B':
-                return 'blue'
-            if str.upper(colour) == 'Y':
-                return 'yellow'
-            if str.upper(colour) == 'G':
-                return 'green'
-            if str.lower(colour) in CARD_COLOURS:
-                return str.lower(colour)
-            print('Invalid card colour')
+            try:
+                return interpret_colour(input(f'Change to which colour? ({get_colour_options()}) '))
+            except ValueError as e:
+                print(e)
 
 
 def has_possible_play(player: Player, current_card: Card) -> bool:

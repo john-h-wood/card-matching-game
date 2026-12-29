@@ -1,4 +1,5 @@
 from typing import Optional
+from game_constants import Colour
 
 
 class Card:
@@ -16,9 +17,9 @@ class Card:
 
 
 class NumberCard(Card):
-    def __init__(self, colour: str, number: int) -> None:
+    def __init__(self, colour: Colour, number: int) -> None:
         super().__init__()
-        self.colour: str = colour
+        self.colour: Colour = colour
         self.number: int = number
 
     def __str__(self) -> str:
@@ -36,9 +37,9 @@ class NumberCard(Card):
 
 
 class ColourPowerCard(Card):
-    def __init__(self, colour: str, power: str) -> None:
+    def __init__(self, colour: Colour, power: str) -> None:
         super().__init__()
-        self.colour: str = colour
+        self.colour: Colour = colour
         self.power: str = power
 
     def __str__(self) -> str:
@@ -56,10 +57,10 @@ class ColourPowerCard(Card):
 
 
 class ChangeColour(Card):
-    def __init__(self, add_four: bool, next_colour: Optional[str]) -> None:
+    def __init__(self, add_four: bool, next_colour: Optional[Colour]) -> None:
         super().__init__()
         self.add_four: bool = add_four
-        self.next_colour: Optional[str] = next_colour
+        self.next_colour: Optional[Colour] = next_colour
 
     def __str__(self) -> str:
         result = ['Change Colour',]

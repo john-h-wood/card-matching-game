@@ -1,6 +1,5 @@
 from card import Card, ChangeColour, ColourPowerCard, NumberCard
 
-CARD_COLOURS: list[str] = ['red', 'blue', 'green', 'yellow']
 CARD_POWERS: list[str] = ['+2', 'skip', 'switch']
 CARD_NUMBERS: list[int] = list(range(0, 10))
 
@@ -50,9 +49,4 @@ def is_valid_next_card(current_card: Card, next_card: Card) -> bool:
                 return True
 
     return False
-
-
-class InvalidCardError(Exception):
-    pass
-
 
