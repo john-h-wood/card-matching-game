@@ -52,3 +52,7 @@ def is_valid_next_card(current_card: Card, next_card: Card) -> bool:
     return False
 
 
+class InvalidCardError(Exception):
+    pass
+
+

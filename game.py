@@ -96,13 +96,15 @@ class Game:
             self.running_addition = quantity
 
     def pickup_cards(self, player: Player, quantity: int) -> None:
-        player.hand.extend(self.deck.take_top_cards(quantity))
-        self.write_log(f'{player} picked up {quantity} cards')
+        taken_cards = self.deck.take_top_cards(quantity)
+        player.hand.extend(taken_cards)
+        self.write_log(f'{player} picked up {quantity} cards: {[repr(c) for c in taken_cards]}')
 
     def play_card(self, player: Player, card: Card) -> None:
+        # TODO check that played card is valid
         self.played_cards_stack.append(card)
         player.hand.remove(card)
-        self.write_log(f'{player} played {card}')
+        self.write_log(f'** {player} played {card}')
 
     def update_players(self, skip_player: bool, add_current_to_winners: bool) -> None:
         current_index = self.players.index(self.active_player)
@@ -127,6 +129,7 @@ class Game:
         if self.logging_path:
             with open(self.logging_path, 'a') as file:
                 file.write(log + '\n')
+        print(log)
 
     def get_players_state(self) -> str:
         return ' | '.join([repr(player) for player in self.players])
@@ -134,4 +137,6 @@ class Game:
     def play(self) -> None:
         while len(self.players) > 1:
             self.update_state()
+        winners_in_order = ', '.join([str(player) for player in self.players_won])
+        self.write_log(f'Completed game. Winners in order: {winners_in_order}')
 
