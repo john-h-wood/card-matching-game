@@ -12,9 +12,6 @@ class Colour(StrEnum):
     BLUE = 'blue'
     YELLOW = 'yellow'
 
-    def __str__(self) -> str:
-        return ', '.join(list(Colour))
-
 
 def interpret_colour(request: str) -> Colour:
     # Random colour

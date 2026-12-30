@@ -1,6 +1,7 @@
 from typing import Optional
 from card import Card, ChangeColour, ColourPowerCard, NumberCard
 from deck import Deck
+from game_constants import InvalidCardError
 from game_rules import HAND_SIZE, STACK_ADDITIONS, is_valid_next_card
 from player import Player, check_win, has_possible_play
 
@@ -64,7 +65,7 @@ class Game:
 
         if must_play:
             chosen_card = self.active_player.chosen_play(current_card)
-            self.play_card(self.active_player, chosen_card)
+            self.play_card(self.active_player, chosen_card, current_card)
 
             # Action card activities
             if isinstance(chosen_card, ColourPowerCard) and chosen_card.power == 'skip':
@@ -100,8 +101,9 @@ class Game:
         player.hand.extend(taken_cards)
         self.write_log(f'{player} picked up {quantity} cards: {[repr(c) for c in taken_cards]}')
 
-    def play_card(self, player: Player, card: Card) -> None:
-        # TODO check that played card is valid
+    def play_card(self, player: Player, card: Card, current_card: Card) -> None:
+        if not is_valid_next_card(current_card, card):
+            raise InvalidCardError(f'Invalid next card: {current_card} -> {card}')
         self.played_cards_stack.append(card)
         player.hand.remove(card)
         self.write_log(f'** {player} played {card}')
@@ -129,7 +131,6 @@ class Game:
         if self.logging_path:
             with open(self.logging_path, 'a') as file:
                 file.write(log + '\n')
-        print(log)
 
     def get_players_state(self) -> str:
         return ' | '.join([repr(player) for player in self.players])

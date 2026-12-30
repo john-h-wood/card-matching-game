@@ -51,32 +51,23 @@ class PlayerRandomIntelligence(Player):
         return chosen_card
 
 
-class ConsoleControlPlayer(Player):
+class ConsolePlayer(Player):
     def __init__(self, name: str, auto_play_singles: bool):
         super().__init__(name)
         self.auto_play_singles: bool = auto_play_singles
 
-    def user_friendly_repr(self, current_card: Card) -> str:
-        res = 'Your cards:\n'
-        card_lines = []
-        for i, card in enumerate(self.hand):
-            card_line = f'{"* " if is_valid_next_card(current_card, card) else "  "}{i} {card}'
-            card_lines.append(card_line)
-        res += '\n'.join(card_lines)
-        return res
-
     def chosen_play(self, current_card: Card) -> Card:
-        print(self.user_friendly_repr(current_card))
+        print(user_friendly_repr(self, current_card))
 
         if self.auto_play_singles:
-            valid_cards = self.valid_next_cards(current_card)
+            valid_cards = valid_next_cards(self, current_card)
             if len(valid_cards) == 1:
                 return self.prepare_card_for_play(valid_cards[0])
 
         while True:
             try:
-                chosen_card = self.interpret_card(input('Which card would you like to play? '),
-                                                  current_card)
+                chosen_card = interpret_card(input('Which card would you like to play? '),
+                                             self, current_card)
                 if not is_valid_next_card(current_card, chosen_card):
                     raise InvalidCardError('Invalid card')
                 return self.prepare_card_for_play(chosen_card)
@@ -89,29 +80,6 @@ class ConsoleControlPlayer(Player):
         if isinstance(card, ChangeColour):
             card.next_colour = self.select_colour_for_change()
         return card
-
-    def interpret_card(self, request: str, current_card: Card) -> Card:
-        # If 'r', select random valid card
-        if request.upper() == 'R':
-            return choice(self.valid_next_cards(current_card))
-
-        # If a number, assume it's an index on the hand
-        try:
-            idx = int(request)
-            if idx < 0 or idx >= len(self.hand):
-                raise IndexError('Not a valid index')
-            return self.hand[idx]
-        except ValueError:
-            raise ValueError('Could not convert request to integer')
-        # TODO add interpreter for card creation from string to card module. Check if a card in
-        #  the hand
-
-    def valid_next_cards(self, current_card: Card) -> list[Card]:
-        valid_cards: list[Card] = []
-        for card in self.hand:
-            if is_valid_next_card(current_card, card):
-                valid_cards.append(card)
-        return valid_cards
 
     @staticmethod
     def select_colour_for_change() -> Colour:
@@ -131,3 +99,39 @@ def has_possible_play(player: Player, current_card: Card) -> bool:
 
 def check_win(player: Player) -> bool:
     return len(player.hand) == 0
+
+
+def interpret_card(request: str, player: Player, current_card: Card) -> Card:
+    # If 'r', select random valid card
+    if request.upper() == 'R':
+        return choice(valid_next_cards(player, current_card))
+
+    # If a number, assume it's an index on the hand
+    try:
+        idx = int(request)
+        if idx < 0 or idx >= len(player.hand):
+            raise IndexError('Not a valid index')
+        return player.hand[idx]
+    except ValueError:
+        raise ValueError('Could not convert request to integer')
+    # TODO add interpreter for card creation from string to card module. Check if a card in
+    #  the hand
+
+
+def valid_next_cards(player: Player, current_card: Card) -> list[Card]:
+    valid_cards: list[Card] = []
+    for card in player.hand:
+        if is_valid_next_card(current_card, card):
+            valid_cards.append(card)
+    return valid_cards
+
+
+def user_friendly_repr(player: Player, current_card: Card) -> str:
+    res = f'Current card: {current_card}\n'
+    res += 'Your cards:\n'
+    card_lines = []
+    for i, card in enumerate(player.hand):
+        card_line = f'{"* " if is_valid_next_card(current_card, card) else "  "}{i} {card}'
+        card_lines.append(card_line)
+    res += '\n'.join(card_lines)
+    return res
