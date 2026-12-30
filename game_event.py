@@ -25,8 +25,8 @@ class GameEvent:
                  downwards_visible: Optional[bool] = False) -> None:
         self.event_type: GameEventType = event_type
         self.omniscient_msg: str = omniscient_msg
-        self.first_person_msg: Optional[str] = third_person_msg
-        self.third_person_msg: Optional[str] = first_person_msg
+        self.third_person_msg: Optional[str] = third_person_msg
+        self.first_person_msg: Optional[str] = first_person_msg
 
         if downwards_visible:
             self.third_person_msg = self.omniscient_msg

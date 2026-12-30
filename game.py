@@ -21,9 +21,8 @@ class Game:
             player.hand = self.deck.take_top_cards(HAND_SIZE)
         return GameEvent(GameEventType.CARDS_DEALT,
                          f'Cards dealt:\n{self.get_players_state()}',
-                         None,
-                         None,
-                         True)
+                         'Cards dealt',
+                         'Cards dealt')
 
     def set_starting_card(self) -> GameEvent:
         # TODO what if no remaining number card in deck?
