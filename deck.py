@@ -6,6 +6,7 @@ from game_rules import CARD_NUMBERS, DECKS_PER_GAME, NUM_2_CARDS_PER_COLOUR, \
     NUM_4CHANGE_CARDS, NUM_CHANGE_CARDS, NUM_SKIP_CARDS_PER_COLOUR, \
     NUM_SWITCH_CARDS_PER_COLOUR
 from game_constants import Colour
+from game_event import GameEvent, GameEventType
 
 
 class Deck:
@@ -17,6 +18,7 @@ class Deck:
 
     def populate_deck(self) -> None:
         # Add colour cards (number and power cards)
+        # TODO use Power enum for power arguments
         for colour in list(Colour):
             for number in CARD_NUMBERS:
                 self.cards.append(NumberCard(colour, number))
@@ -33,8 +35,13 @@ class Deck:
         for i in range(NUM_4CHANGE_CARDS):
             self.cards.append(ChangeColour(True, None))
 
-    def shuffle(self) -> None:
+    def shuffle(self) -> GameEvent:
         shuffle(self.cards)
+        return GameEvent(GameEventType.SHUFFLE,
+                         'Deck shuffled',
+                         None,
+                         None,
+                         True)
 
     def take_top_card(self) -> Card:
         if len(self.cards) < 1:
