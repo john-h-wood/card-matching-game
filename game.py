@@ -1,4 +1,3 @@
-from typing import Optional
 from card import Card, ChangeColour, ColourPowerCard, NumberCard
 from deck import Deck
 from game_constants import InvalidCardError, Power
