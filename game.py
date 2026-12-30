@@ -1,7 +1,7 @@
 from typing import Optional
 from card import Card, ChangeColour, ColourPowerCard, NumberCard
 from deck import Deck
-from game_constants import InvalidCardError
+from game_constants import InvalidCardError, Power
 from game_rules import HAND_SIZE, STACK_ADDITIONS, is_valid_next_card
 from player import Player, check_win, has_possible_play
 
@@ -68,13 +68,13 @@ class Game:
             self.play_card(self.active_player, chosen_card, current_card)
 
             # Action card activities
-            if isinstance(chosen_card, ColourPowerCard) and chosen_card.power == 'skip':
+            if isinstance(chosen_card, ColourPowerCard) and chosen_card.power == Power.SKIP:
                 skip_player = True
 
-            if isinstance(chosen_card, ColourPowerCard) and chosen_card.power == 'switch':
+            if isinstance(chosen_card, ColourPowerCard) and chosen_card.power == Power.SWITCH:
                 self.switch_direction()
 
-            if isinstance(chosen_card, ColourPowerCard) and chosen_card.power == '+2':
+            if isinstance(chosen_card, ColourPowerCard) and chosen_card.power == Power.PLUS_TWO:
                 self.require_pickup(2, current_card)
 
             if isinstance(chosen_card, ChangeColour) and chosen_card.add_four:

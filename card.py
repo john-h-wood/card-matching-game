@@ -1,5 +1,5 @@
 from typing import Optional
-from game_constants import Colour
+from game_constants import Colour, Power
 
 
 class Card:
@@ -37,10 +37,10 @@ class NumberCard(Card):
 
 
 class ColourPowerCard(Card):
-    def __init__(self, colour: Colour, power: str) -> None:
+    def __init__(self, colour: Colour, power: Power) -> None:
         super().__init__()
         self.colour: Colour = colour
-        self.power: str = power
+        self.power: Power = power
 
     def __str__(self) -> str:
         return str.title(self.colour) + ' ' + str.title(self.power)

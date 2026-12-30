@@ -13,6 +13,12 @@ class Colour(StrEnum):
     YELLOW = 'yellow'
 
 
+class Power(StrEnum):
+    PLUS_TWO = '+2'
+    SWITCH = 'switch'
+    SKIP = 'skip'
+
+
 def interpret_colour(request: str) -> Colour:
     # Random colour
     if request.upper() == 'RAND':
