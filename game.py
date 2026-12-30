@@ -8,23 +8,20 @@ from game_event import GameEvent, GameEventType
 
 
 class Game:
-    def __init__(self, players: list[Player], logging_path: Optional[str] = None):
+    def __init__(self, players: list[Player]) -> None:
         self.deck: Deck = Deck()
         self.players: list[Player] = players
         self.players_won: list[Player] = []
         self.played_cards_stack: list[Card] = []
-        self.logging_path: Optional[str] = logging_path
         self.active_player: Player = players[0]
         self.running_addition: int = 0
         self.turns_taken: int = 0
-
-        self.set_initial_state()
 
     def deal_cards(self) -> GameEvent:
         for player in self.players:
             player.hand = self.deck.take_top_cards(HAND_SIZE)
         return GameEvent(GameEventType.CARDS_DEALT,
-                         'Cards dealt',
+                         f'Cards dealt:\n{self.get_players_state()}',
                          None,
                          None,
                          True)
@@ -55,15 +52,18 @@ class Game:
         e2 = self.deal_cards()
         self.active_player = self.players[0]
         self.running_addition = 0
-        self.turns_taken = 0
         e3 = self.set_starting_card()
         return [e1, e2, e3]
 
     def update_state(self) -> list[GameEvent]:
         events: list[GameEvent] = []
 
+        if self.turns_taken == 0:
+            self.turns_taken = 1
+            return self.set_initial_state()
+
         if len(self.players) == 0:
-            raise ValueError('No active players.')
+            raise ValueError('No players available.')
 
         self.turns_taken += 1
         current_card = self.played_cards_stack[-1]
@@ -118,7 +118,7 @@ class Game:
     def pickup_cards(self, player: Player, quantity: int) -> GameEvent:
         taken_cards = self.deck.take_top_cards(quantity)
         player.hand.extend(taken_cards)
-        cards_desc = [str(card) for card in taken_cards]
+        cards_desc = ', '.join([str(card) for card in taken_cards])
         quantifier = 'cards' if quantity > 1 else 'card'
         return GameEvent(GameEventType.CARD_PICKUP,
                          f'{player} picked up {quantity} {quantifier}: {cards_desc}',
@@ -141,7 +141,7 @@ class Game:
         player_count = len(self.players)
         if skip_player:
             current_index += 1
-            skipped_player = self.players[(current_index + 1) % player_count]
+            skipped_player = self.players[current_index % player_count]
             events.append(GameEvent(GameEventType.PLAYER_SKIPPED,
                                     f'{skipped_player} skipped',
                                     None,
@@ -171,7 +171,11 @@ class Game:
                          f'Switched play direction')
 
     def get_players_state(self) -> str:
-        return ' | '.join([repr(player) for player in self.players])
+        player_descs: list[str] = []
+        for player in self.players + self.players_won:
+            cards_desc = ', '.join([str(c) for c in player.hand])
+            player_descs.append(f'    - {player}: {cards_desc}')
+        return '\n'.join(player_descs)
 
     def play(self) -> list[GameEvent]:
         events: list[GameEvent] = []
