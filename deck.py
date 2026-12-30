@@ -5,7 +5,7 @@ from card import Card, ChangeColour, ColourPowerCard, NumberCard
 from game_rules import CARD_NUMBERS, DECKS_PER_GAME, NUM_2_CARDS_PER_COLOUR, \
     NUM_4CHANGE_CARDS, NUM_CHANGE_CARDS, NUM_SKIP_CARDS_PER_COLOUR, \
     NUM_SWITCH_CARDS_PER_COLOUR
-from game_constants import Colour
+from game_constants import Colour, Power
 from game_event import GameEvent, GameEventType
 
 
@@ -18,16 +18,15 @@ class Deck:
 
     def populate_deck(self) -> None:
         # Add colour cards (number and power cards)
-        # TODO use Power enum for power arguments
         for colour in list(Colour):
             for number in CARD_NUMBERS:
                 self.cards.append(NumberCard(colour, number))
             for i in range(NUM_SWITCH_CARDS_PER_COLOUR):
-                self.cards.append(ColourPowerCard(colour, 'switch'))
+                self.cards.append(ColourPowerCard(colour, Power.SWITCH))
             for i in range(NUM_SKIP_CARDS_PER_COLOUR):
-                self.cards.append(ColourPowerCard(colour, 'skip'))
+                self.cards.append(ColourPowerCard(colour, Power.SKIP))
             for i in range(NUM_2_CARDS_PER_COLOUR):
-                self.cards.append(ColourPowerCard(colour, '+2'))
+                self.cards.append(ColourPowerCard(colour, Power.PLUS_TWO))
 
         # Add change cards
         for i in range(NUM_CHANGE_CARDS):
