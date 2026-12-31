@@ -48,14 +48,13 @@ class Game:
                            f'You pulled for another card: {taken_card}'))
 
     def set_initial_state(self) -> None:
-        self.deck.shuffle()
+        self.log(self.deck.shuffle())
         self.deal_cards()
         self.active_player = self.players[0]
         self.running_addition = 0
         self.set_starting_card()
 
     def update_state(self) -> None:
-
         if self.turns_taken == 0:
             self.turns_taken = 1
             self.set_initial_state()
