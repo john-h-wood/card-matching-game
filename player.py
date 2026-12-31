@@ -74,13 +74,9 @@ class ConsolePlayer(Player):
             try:
                 chosen_card = interpret_valid_player_card(input('Which card would you like to play? '),
                                                           self, current_card)
-                if not is_valid_next_card(current_card, chosen_card):
-                    raise InvalidCardError('Invalid card')
                 return prepare_card_for_play(chosen_card)
-            except (ValueError, IndexError) as e:
-                print(f'Could not interpret or use card: {e}')
-            except InvalidCardError:
-                print(f'Invalid card selected.')
+            except (ValueError, IndexError, InvalidCardError) as e:
+                print('Could not interpret your request as a valid card')
 
 
 def prepare_card_for_play(card: Card) -> Card:
