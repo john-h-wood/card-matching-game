@@ -13,6 +13,7 @@ DECKS_PER_GAME: int = 40
 HAND_SIZE: int = 7
 
 STACK_ADDITIONS: bool = True
+TWO_PLAYER_SWITCH_AS_SKIP: bool = True
 
 
 def is_valid_next_card(current_card: Card, next_card: Card) -> bool:

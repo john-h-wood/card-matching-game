@@ -1,7 +1,7 @@
 from card import Card, ChangeColour, ColourPowerCard, NumberCard
 from deck import Deck
 from game_constants import InvalidCardError, Power
-from game_rules import HAND_SIZE, STACK_ADDITIONS, is_valid_next_card
+from game_rules import HAND_SIZE, STACK_ADDITIONS, TWO_PLAYER_SWITCH_AS_SKIP, is_valid_next_card
 from player import Player, check_win, has_possible_play
 from game_event import GameEvent, GameEventType
 
@@ -82,7 +82,10 @@ class Game:
                 skip_player = True
 
             if isinstance(chosen_card, ColourPowerCard) and chosen_card.power == Power.SWITCH:
-                self.switch_direction()
+                if len(self.players) == 2 and TWO_PLAYER_SWITCH_AS_SKIP:
+                    skip_player = True
+                else:
+                    self.switch_direction()
 
             if isinstance(chosen_card, ColourPowerCard) and chosen_card.power == Power.PLUS_TWO:
                 events.append(self.require_pickup(2, current_card))
