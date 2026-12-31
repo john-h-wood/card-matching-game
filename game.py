@@ -5,6 +5,7 @@ from game_constants import HAND_SIZE, InvalidCardError, Power, STACK_ADDITIONS, 
 from game_rules import is_valid_next_card
 from player import Player, check_win, has_possible_play
 from game_event import GameEvent, GameEventType
+from typing import Generator
 
 
 class Game:
@@ -18,13 +19,11 @@ class Game:
         self.turns_taken: int = 0
         self.game_events: list[GameEvent] = []
 
-    def deal_cards(self) -> None:
+    def deal_cards(self) -> GameEvent:
         for player in self.players:
             player.hand = self.deck.take_top_cards(HAND_SIZE)
-        self.log(GameEvent(GameEventType.CARDS_DEALT,
-                           f'Cards dealt:\n{self.get_players_state()}',
-                           'Cards dealt',
-                           'Cards dealt'))
+        return GameEvent(GameEventType.CARDS_DEALT, f'Cards dealt:\n{self.get_players_state()}',
+                         'Cards dealt', 'Cards dealt', self.active_player, False)
 
     def set_starting_card(self) -> None:
         # TODO what if no remaining number card in deck?
@@ -33,17 +32,14 @@ class Game:
             self.deck.place_in_deck(top_card)
             top_card = self.deck.take_top_card()
         self.played_cards_stack.append(top_card)
-        self.log(GameEvent(GameEventType.STARTING_CARD,
-                           f'Starting card set as {top_card}',
-                           None,
-                           None,
-                           True))
+        self.log(
+            GameEvent(GameEventType.STARTING_CARD, f'Starting card set as {top_card}', None, None,
+                      downwards_visible=True))
 
     def pull_for_another_card(self, player: Player) -> None:
         taken_card = self.deck.take_top_card()
         player.hand.append(taken_card)
-        self.log(GameEvent(GameEventType.CARD_PULL,
-                           f'{player} pulled another card: {taken_card}',
+        self.log(GameEvent(GameEventType.CARD_PULL, f'{player} pulled another card: {taken_card}',
                            f'{player} pulled for another card',
                            f'You pulled for another card: {taken_card}'))
 
@@ -98,10 +94,8 @@ class Game:
             # Check win
             player_won = check_win(self.active_player)
             if player_won:
-                self.log(GameEvent(GameEventType.PLAYER_WIN,
-                                   f'{self.active_player} won',
-                                   f'{self.active_player} won!',
-                                   f'You won!'))
+                self.log(GameEvent(GameEventType.PLAYER_WIN, f'{self.active_player} won',
+                                   f'{self.active_player} won!', f'You won!'))
 
             # Update players
             self.update_players(skip_player, player_won)
@@ -114,10 +108,9 @@ class Game:
             self.running_addition += quantity
         else:
             self.running_addition = quantity
-        self.log(GameEvent(GameEventType.REQUIRE_PICKUP,
-                           f'Added {quantity} to {self.running_addition=}',
-                           None,
-                           None))
+        self.log(
+            GameEvent(GameEventType.REQUIRE_PICKUP, f'Added {quantity} to {self.running_addition=}',
+                      None, None))
 
     def pickup_cards(self, player: Player, quantity: int) -> None:
         taken_cards = self.deck.take_top_cards(quantity)
@@ -134,10 +127,8 @@ class Game:
             raise InvalidCardError(f'Invalid next card: {current_card} -> {card}')
         self.played_cards_stack.append(card)
         player.hand.remove(card)
-        self.log(GameEvent(GameEventType.CARD_PLAYED,
-                           f'{player} played {card}',
-                           f'{player} played {card}',
-                           f'You played {card}'))
+        self.log(GameEvent(GameEventType.CARD_PLAYED, f'{player} played {card}',
+                           f'{player} played {card}', f'You played {card}'))
 
     def update_players(self, skip_player: bool, add_current_to_winners: bool) -> None:
         events: list[GameEvent] = []
@@ -146,32 +137,26 @@ class Game:
         if skip_player:
             current_index += 1
             skipped_player = self.players[current_index % player_count]
-            self.log(GameEvent(GameEventType.PLAYER_SKIPPED,
-                               f'{skipped_player} skipped',
-                               None,
-                               None,
-                               True))
+            self.log(
+                GameEvent(GameEventType.PLAYER_SKIPPED, f'{skipped_player} skipped', None, None,
+                          downwards_visible=True))
         previous_player = self.active_player
         self.active_player = self.players[(current_index + 1) % player_count]
-        self.log(GameEvent(GameEventType.ACTIVE_PLAYER,
-                           f'{self.active_player} set as active player',
-                           f'It is {self.active_player}\'s turn to play',
-                           f'It is your turn to play'))
+        self.log(
+            GameEvent(GameEventType.ACTIVE_PLAYER, f'{self.active_player} set as active player',
+                      f'It is {self.active_player}\'s turn to play', f'It is your turn to play'))
         if add_current_to_winners:
             self.players.remove(previous_player)
             self.players_won.append(previous_player)
             self.log(GameEvent(GameEventType.PLAYER_MARKED_WON,
-                               f'{previous_player} added to won players list',
-                               None,
-                               None))
+                               f'{previous_player} added to won players list', None, None))
 
     def switch_direction(self) -> None:
         # TODO this doesn't work, at least for two players :(
         self.players = self.players[::-1]
-        self.log(GameEvent(GameEventType.SWITCH_DIRECTION,
-                           f'Switched play direction: {self.players}',
-                           f'Switched play direction',
-                           f'Switched play direction'))
+        self.log(
+            GameEvent(GameEventType.SWITCH_DIRECTION, f'Switched play direction: {self.players}',
+                      f'Switched play direction', f'Switched play direction'))
 
     def get_players_state(self) -> str:
         player_descs: list[str] = []
@@ -188,11 +173,9 @@ class Game:
         while self.can_be_updated():
             self.update_state()
         winners_in_order = ', '.join([str(player) for player in self.players_won])
-        self.log(GameEvent(GameEventType.REPORT_WIN_ORDER,
-                           f'Win order: {winners_in_order}',
-                           None,
-                           None,
-                           True))
+        self.log(
+            GameEvent(GameEventType.REPORT_WIN_ORDER, f'Win order: {winners_in_order}', None, None,
+                      downwards_visible=True))
 
     def can_be_updated(self) -> bool:
         return len(self.players) > 1

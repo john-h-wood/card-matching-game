@@ -36,11 +36,7 @@ class Deck:
 
     def shuffle(self) -> GameEvent:
         shuffle(self.cards)
-        return GameEvent(GameEventType.SHUFFLE,
-                         'Deck shuffled',
-                         None,
-                         None,
-                         True)
+        return GameEvent(GameEventType.SHUFFLE, 'Deck shuffled', None, None, downwards_visible=True)
 
     def take_top_card(self) -> Card:
         if len(self.cards) < 1:
