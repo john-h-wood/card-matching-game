@@ -1,6 +1,8 @@
 from enum import StrEnum
 from typing import Optional
 
+from player import Player
+
 
 class GameEventType(StrEnum):
     SHUFFLE = 'shuffle'
@@ -22,11 +24,13 @@ class GameEventType(StrEnum):
 class GameEvent:
     def __init__(self, event_type: GameEventType, omniscient_msg: str, third_person_msg:
                  Optional[str], first_person_msg: Optional[str],
-                 downwards_visible: Optional[bool] = False) -> None:
+                 downwards_visible: Optional[bool] = False,
+                 player: Optional[Player] = None) -> None:
         self.event_type: GameEventType = event_type
         self.omniscient_msg: str = omniscient_msg
         self.third_person_msg: Optional[str] = third_person_msg
         self.first_person_msg: Optional[str] = first_person_msg
+        self.player: Optional[Player] = player
 
         if downwards_visible:
             self.third_person_msg = self.omniscient_msg

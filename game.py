@@ -175,6 +175,7 @@ class Game:
         return '\n'.join(player_descs)
 
     def log(self, event: GameEvent) -> None:
+        event.player = self.active_player
         self.game_events.append(event)
 
     def play(self) -> None:
