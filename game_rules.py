@@ -1,18 +1,5 @@
 from card import Card, ChangeColour, ColourPowerCard, NumberCard
 
-NUM_CHANGE_CARDS: int = 2
-NUM_4CHANGE_CARDS: int = 1
-NUM_SWITCH_CARDS_PER_COLOUR: int = 1
-NUM_SKIP_CARDS_PER_COLOUR: int = 1
-NUM_2_CARDS_PER_COLOUR: int = 1
-
-DECKS_PER_GAME: int = 40
-
-HAND_SIZE: int = 7
-
-STACK_ADDITIONS: bool = True
-TWO_PLAYER_SWITCH_AS_SKIP: bool = True
-
 
 def is_valid_next_card(current_card: Card, next_card: Card) -> bool:
     if isinstance(next_card, ChangeColour):

@@ -1,7 +1,8 @@
 from card import Card, ChangeColour, ColourPowerCard, NumberCard
 from deck import Deck
-from game_constants import InvalidCardError, Power
-from game_rules import HAND_SIZE, STACK_ADDITIONS, TWO_PLAYER_SWITCH_AS_SKIP, is_valid_next_card
+from game_constants import HAND_SIZE, InvalidCardError, Power, STACK_ADDITIONS, \
+    TWO_PLAYER_SWITCH_AS_SKIP
+from game_rules import is_valid_next_card
 from player import Player, check_win, has_possible_play
 from game_event import GameEvent, GameEventType
 
