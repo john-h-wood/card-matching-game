@@ -1,7 +1,7 @@
-from card import Card, ChangeColour, NumberCard, ColourPowerCard
+from card import Card, ChangeColour, NumberCard, ColourPowerCard, interpret_card
 from game_rules import is_valid_next_card
-from game_constants import (Colour, interpret_colour, get_random_colour, InvalidCardError,
-                            get_colour_options)
+from game_constants import (Colour, get_random_colour, InvalidCardError,
+                            select_colour_for_change)
 from random import choice
 
 
@@ -23,6 +23,12 @@ class Player:
                     card.next_colour = get_random_colour()
                 return card
         raise ValueError('No card can be played')
+
+    def get_hand_card_by_equality(self, reference_card: Card) -> Card:
+        for card in self.hand:
+            if card == reference_card:
+                return card
+        raise ValueError('No such card found in hand')
 
 
 class PlayerRandomIntelligence(Player):
@@ -62,32 +68,25 @@ class ConsolePlayer(Player):
         if self.auto_play_singles:
             valid_cards = valid_next_cards(self, current_card)
             if len(valid_cards) == 1:
-                return self.prepare_card_for_play(valid_cards[0])
+                return prepare_card_for_play(valid_cards[0])
 
         while True:
             try:
-                chosen_card = interpret_card(input('Which card would you like to play? '),
-                                             self, current_card)
+                chosen_card = interpret_valid_player_card(input('Which card would you like to play? '),
+                                                          self, current_card)
                 if not is_valid_next_card(current_card, chosen_card):
                     raise InvalidCardError('Invalid card')
-                return self.prepare_card_for_play(chosen_card)
+                return prepare_card_for_play(chosen_card)
             except (ValueError, IndexError) as e:
                 print(f'Could not interpret or use card: {e}')
             except InvalidCardError:
                 print(f'Invalid card selected.')
 
-    def prepare_card_for_play(self, card: Card) -> Card:
-        if isinstance(card, ChangeColour):
-            card.next_colour = self.select_colour_for_change()
-        return card
 
-    @staticmethod
-    def select_colour_for_change() -> Colour:
-        while True:
-            try:
-                return interpret_colour(input(f'Change to which colour? ({get_colour_options()}) '))
-            except ValueError as e:
-                print(e)
+def prepare_card_for_play(card: Card) -> Card:
+    if isinstance(card, ChangeColour):
+        card.next_colour = select_colour_for_change()
+    return card
 
 
 def has_possible_play(player: Player, current_card: Card) -> bool:
@@ -101,21 +100,35 @@ def check_win(player: Player) -> bool:
     return len(player.hand) == 0
 
 
-def interpret_card(request: str, player: Player, current_card: Card) -> Card:
-    # If 'r', select random valid card
-    if request.upper() == 'R':
+def interpret_valid_player_card(request: str, player: Player, current_card: Card) -> Card:
+    if len(player.hand) == 0:
+        raise ValueError('Player has no cards')
+
+    # Select random valid card
+    if request.upper() == 'R' or request.upper() == 'RAND':
         return choice(valid_next_cards(player, current_card))
 
-    # If a number, assume it's an index on the hand
+    # Try Card class interpretation
+    try:
+        card = interpret_card(request, True)
+        if card not in valid_next_cards(player, current_card):
+            raise InvalidCardError
+        return player.get_hand_card_by_equality(card)
+    except ValueError, InvalidCardError:
+        pass
+
+    # Try indexing on player's cards
     try:
         idx = int(request)
         if idx < 0 or idx >= len(player.hand):
-            raise IndexError('Not a valid index')
+            raise IndexError
+        if player.hand[idx] not in valid_next_cards(player, current_card):
+            raise InvalidCardError
         return player.hand[idx]
-    except ValueError:
-        raise ValueError('Could not convert request to integer')
-    # TODO add interpreter for card creation from string to card module. Check if a card in
-    #  the hand
+    except ValueError, IndexError, InvalidCardError:
+        pass
+
+    raise ValueError(f'Could not interpret \'{request}\' as a valid card for the player')
 
 
 def valid_next_cards(player: Player, current_card: Card) -> list[Card]:

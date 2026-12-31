@@ -1,5 +1,6 @@
 from typing import Optional
-from game_constants import Colour, Power
+from game_constants import (CARD_NUMBERS, Colour, Power, interpret_colour, select_colour_for_change,
+                            interpret_power)
 
 
 class Card:
@@ -53,7 +54,7 @@ class ColourPowerCard(Card):
         return str.upper(self.colour[:1]) + self.power
 
     def requires_pickup(self) -> bool:
-        return self.power == '+2'
+        return self.power == Power.PLUS_TWO
 
 
 class ChangeColour(Card):
@@ -83,3 +84,39 @@ class ChangeColour(Card):
 
     def requires_pickup(self) -> bool:
         return self.add_four
+
+
+def interpret_card(request: str, allow_std_colour_input: bool = False) -> Card:
+    args = request.split()
+    max_recognizable_parts = 4
+    for i in range(max_recognizable_parts - len(args)):
+        args.append('')
+
+    # change colour/cc (+4/4) (colour)
+    if f'{args[0].lower()} {args[1].lower()}' == 'change colour' or args[0].lower() == 'cc':
+        index_offset = 1 if args[0].lower() == 'change' else 0
+        add_four = args[1 + index_offset] in ('4', '+4')
+        colour_request = args[2 + index_offset] if add_four else args[1 + index_offset]
+        if colour_request == '' and allow_std_colour_input:
+            colour_request = select_colour_for_change()
+        colour = interpret_colour(colour_request)
+        return ChangeColour(add_four, colour)
+
+    try:
+        colour = interpret_colour(args[0])
+        # Try as number card
+        try:
+            if args[1].startswith('+'):
+                raise ValueError
+            number = int(args[1])
+            if number not in CARD_NUMBERS:
+                raise ValueError
+            return NumberCard(colour, number)
+        except ValueError:
+            # Try as power card
+            power = interpret_power(args[1])
+            return ColourPowerCard(colour, power)
+    except ValueError:
+        pass
+
+    raise ValueError(f'Could not interpret {request} as a card')

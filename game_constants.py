@@ -1,6 +1,8 @@
 from enum import StrEnum
 from random import choice
 
+CARD_NUMBERS: list[int] = list(range(0, 10))
+
 
 class InvalidCardError(Exception):
     pass
@@ -19,6 +21,18 @@ class Power(StrEnum):
     SKIP = 'skip'
 
 
+def interpret_power(request: str) -> Power:
+    # Random power
+    if request.upper() == 'RAND':
+        return choice(list(Power))
+
+    # Selecting by full power name
+    if request.lower() in Power:
+        return Power(request.lower())
+
+    raise ValueError(f'Could not interpret {request} as a power')
+
+
 def interpret_colour(request: str) -> Colour:
     # Random colour
     if request.upper() == 'RAND':
@@ -29,6 +43,10 @@ def interpret_colour(request: str) -> Colour:
         if request.upper() == c[:1].upper():
             return c
 
+    # Selecting by full colour name
+    if request.lower() in Colour:
+        return Colour(request.lower())
+
     raise ValueError(f'Colour request {request} could not be interpreted')
 
 
@@ -38,3 +56,11 @@ def get_random_colour() -> Colour:
 
 def get_colour_options() -> str:
     return ', '.join(c.title() for c in Colour)
+
+
+def select_colour_for_change() -> Colour:
+    while True:
+        try:
+            return interpret_colour(input(f'Change to which colour? ({get_colour_options()}) '))
+        except ValueError as e:
+            print(e)

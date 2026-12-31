@@ -1,7 +1,5 @@
 from card import Card, ChangeColour, ColourPowerCard, NumberCard
 
-CARD_NUMBERS: list[int] = list(range(0, 10))
-
 NUM_CHANGE_CARDS: int = 2
 NUM_4CHANGE_CARDS: int = 1
 NUM_SWITCH_CARDS_PER_COLOUR: int = 1

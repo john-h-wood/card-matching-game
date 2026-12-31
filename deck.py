@@ -2,10 +2,10 @@
 from random import shuffle, randint
 
 from card import Card, ChangeColour, ColourPowerCard, NumberCard
-from game_rules import CARD_NUMBERS, DECKS_PER_GAME, NUM_2_CARDS_PER_COLOUR, \
+from game_rules import DECKS_PER_GAME, NUM_2_CARDS_PER_COLOUR, \
     NUM_4CHANGE_CARDS, NUM_CHANGE_CARDS, NUM_SKIP_CARDS_PER_COLOUR, \
     NUM_SWITCH_CARDS_PER_COLOUR
-from game_constants import Colour, Power
+from game_constants import CARD_NUMBERS, Colour, Power
 from game_event import GameEvent, GameEventType
 
 
