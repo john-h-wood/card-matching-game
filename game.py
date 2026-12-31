@@ -188,16 +188,17 @@ class Game:
             player_descs.append(f'    - {player}: {cards_desc}')
         return '\n'.join(player_descs)
 
-    def play(self) -> GameEvent:
+    def play(self) -> Generator[GameEvent, None, None]:
         while self.can_be_updated():
-            self.update_state()
+            for event in self.update_state():
+                yield event
         winners_in_order = ', '.join([str(player) for player in self.players_won])
 
-        return GameEvent(GameEventType.REPORT_WIN_ORDER,
-                         f'Win order: {winners_in_order}',
-                         None,
-                         None,
-                         self.active_player, True)
+        yield GameEvent(GameEventType.REPORT_WIN_ORDER,
+                        f'Win order: {winners_in_order}',
+                        None,
+                        None,
+                        self.active_player, True)
 
     def can_be_updated(self) -> bool:
         return len(self.players) > 1
