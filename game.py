@@ -54,54 +54,60 @@ class Game:
         self.running_addition = 0
         self.set_starting_card()
 
-    def update_state(self) -> None:
+    def update_state(self) -> list[GameEvent]:
+        if not self.can_be_updated():
+            raise ValueError('State cannot be updated')
+
+        events_before_update = len(self.game_events)
+
         if self.turns_taken == 0:
             self.turns_taken = 1
             self.set_initial_state()
 
-        if len(self.players) == 0:
-            raise ValueError('No players available.')
+        else:
+            self.turns_taken += 1
+            current_card = self.played_cards_stack[-1]
 
-        self.turns_taken += 1
-        current_card = self.played_cards_stack[-1]
+            if current_card.requires_pickup():
+                self.pickup_cards(self.active_player, self.running_addition)
 
-        if current_card.requires_pickup():
-            self.pickup_cards(self.active_player, self.running_addition)
+            skip_player = False
+            if not has_possible_play(self.active_player, current_card):
+                self.pull_for_another_card(self.active_player)
 
-        skip_player = False
-        if not has_possible_play(self.active_player, current_card):
-            self.pull_for_another_card(self.active_player)
+            if has_possible_play(self.active_player, current_card):
+                chosen_card = self.active_player.chosen_play(current_card)
+                self.play_card(self.active_player, chosen_card, current_card)
 
-        if has_possible_play(self.active_player, current_card):
-            chosen_card = self.active_player.chosen_play(current_card)
-            self.play_card(self.active_player, chosen_card, current_card)
-
-            # Action card activities
-            if isinstance(chosen_card, ColourPowerCard) and chosen_card.power == Power.SKIP:
-                skip_player = True
-
-            if isinstance(chosen_card, ColourPowerCard) and chosen_card.power == Power.SWITCH:
-                if len(self.players) == 2 and TWO_PLAYER_SWITCH_AS_SKIP:
+                # Action card activities
+                if isinstance(chosen_card, ColourPowerCard) and chosen_card.power == Power.SKIP:
                     skip_player = True
-                else:
-                    self.switch_direction()
 
-            if isinstance(chosen_card, ColourPowerCard) and chosen_card.power == Power.PLUS_TWO:
-                self.require_pickup(2, current_card)
+                if isinstance(chosen_card, ColourPowerCard) and chosen_card.power == Power.SWITCH:
+                    if len(self.players) == 2 and TWO_PLAYER_SWITCH_AS_SKIP:
+                        skip_player = True
+                    else:
+                        self.switch_direction()
 
-            if isinstance(chosen_card, ChangeColour) and chosen_card.add_four:
-                self.require_pickup(4, current_card)
+                if isinstance(chosen_card, ColourPowerCard) and chosen_card.power == Power.PLUS_TWO:
+                    self.require_pickup(2, current_card)
 
-        # Check win
-        player_won = check_win(self.active_player)
-        if player_won:
-            self.log(GameEvent(GameEventType.PLAYER_WIN,
-                               f'{self.active_player} won',
-                               f'{self.active_player} won!',
-                               f'You won!'))
+                if isinstance(chosen_card, ChangeColour) and chosen_card.add_four:
+                    self.require_pickup(4, current_card)
 
-        # Update players
-        self.update_players(skip_player, player_won)
+            # Check win
+            player_won = check_win(self.active_player)
+            if player_won:
+                self.log(GameEvent(GameEventType.PLAYER_WIN,
+                                   f'{self.active_player} won',
+                                   f'{self.active_player} won!',
+                                   f'You won!'))
+
+            # Update players
+            self.update_players(skip_player, player_won)
+
+        added_events = len(self.game_events) - events_before_update
+        return [] if added_events == 0 else self.game_events[-added_events:]
 
     def require_pickup(self, quantity: int, current_card: Card) -> None:
         if STACK_ADDITIONS and current_card.requires_pickup():
@@ -179,7 +185,7 @@ class Game:
         self.game_events.append(event)
 
     def play(self) -> None:
-        while len(self.players) > 1:
+        while self.can_be_updated():
             self.update_state()
         winners_in_order = ', '.join([str(player) for player in self.players_won])
         self.log(GameEvent(GameEventType.REPORT_WIN_ORDER,
@@ -187,3 +193,6 @@ class Game:
                            None,
                            None,
                            True))
+
+    def can_be_updated(self) -> bool:
+        return len(self.players) > 1

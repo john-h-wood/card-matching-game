@@ -20,6 +20,8 @@ class GameEventType(StrEnum):
     PLAYER_WIN = 'player win'
     REPORT_WIN_ORDER = 'report win order'
 
+    # TODO add one-card-remaining event
+
 
 class GameEvent:
     def __init__(self, event_type: GameEventType, omniscient_msg: str, third_person_msg:
